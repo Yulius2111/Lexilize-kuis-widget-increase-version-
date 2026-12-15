@@ -1,0 +1,21 @@
+name: Build Hapal APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract zip
+        run: |
+          shopt -s nullglob
+          for z in *.zip; do unzip -o "$z"; done
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.7' }
+      - name: Kunci debug tetap (agar APK baru bisa menimpa yang lama)
+        uses: actions/cache@v4
+        with: { path: ~/.android/debug.keystore, key: hapal-debug-keystore }
+      - run: gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with: { name: Hapal-v1-apk, path: app/build/outputs/apk/debug/*.apk }

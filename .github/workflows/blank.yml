@@ -9,6 +9,10 @@ jobs:
         run: |
           shopt -s nullglob
           for z in *.zip; do unzip -o "$z"; done
+      - name: Unduh daftar lemma (ODbL, michmech/lemmatization-lists)
+        run: |
+          mkdir -p app/src/main/assets
+          curl -fsSL https://raw.githubusercontent.com/michmech/lemmatization-lists/master/lemmatization-en.txt -o app/src/main/assets/lemmatization-en.txt || echo "gagal unduh lemma, dipakai aturan bawaan"
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
